@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Advisor | Travel Planner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #63A375; --secondary: #CA6680; --accent: #EDC79B; --background: #FFF9F2; --text-color: #172F46; --white: #fff; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--background); color: var(--text-color); line-height: 1.6; }
+        h1, h2, h3 { font-family: 'Playfair Display', serif; margin-bottom: 1rem; }
+        
+        /* Global Focus States */
+        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 3px solid var(--primary) !important;
+            outline-offset: 3px !important;
+        }
+
+        /* Nav */
+        .site-header { background-color: var(--background); padding: 1rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .navbar { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; position: relative; }
+        .logo { display: flex; align-items: center; gap: 0.5rem; font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--text-color); text-decoration: none; }
+        .menu-toggle { background: none; border: none; cursor: pointer; padding: 0.5rem; display: flex; flex-direction: column; gap: 6px; z-index: 101; }
+        .hamburger-line { display: block; width: 30px; height: 3px; background-color: var(--text-color); border-radius: 3px; transition: transform 0.3s ease, opacity 0.3s ease; }
+        .menu-toggle[aria-expanded="true"] .top { transform: translateY(9px) rotate(45deg); }
+        .menu-toggle[aria-expanded="true"] .middle { opacity: 0; }
+        .menu-toggle[aria-expanded="true"] .bottom { transform: translateY(-9px) rotate(-45deg); }
+        .nav-links { display: none; list-style: none; flex-direction: column; width: 100%; position: absolute; top: 100%; left: 0; background-color: var(--background); padding: 1rem; box-shadow: 0 10px 15px rgba(0,0,0,0.05); border-top: 1px solid #eee; }
+        .nav-links.active { display: flex; }
+        .nav-item { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--text-color); font-weight: 600; padding: 1rem 0.5rem; border-bottom: 1px solid #eee; }
+        .nav-item:hover, .nav-item:focus { color: var(--primary); background-color: var(--white); border-radius: 8px; }
+        .nav-icon { font-size: 1.25rem; }
+        @media (min-width: 768px) {
+            .menu-toggle { display: none; }
+            .nav-links { display: flex; flex-direction: row; position: static; width: auto; padding: 0; box-shadow: none; border: none; background: transparent; gap: 1.5rem; }
+            .nav-item { border-bottom: none; padding: 0.5rem 1rem; flex-direction: column; gap: 0.25rem; font-size: 0.875rem; border-radius: 8px; }
+        }
+
+        /* Form Layout */
+        main { max-width: 600px; margin: 3rem auto; padding: 0 1rem; }
+        .form-container { background: var(--white); padding: 2.5rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
+        .form-group input, .form-group select { width: 100%; padding: 0.75rem; border: 2px solid #ddd; border-radius: 8px; font-family: inherit; font-size: 1rem; transition: border-color 0.3s; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary); }
+        
+        /* Hidden 'Other' Input */
+        .other-input-container { display: none; margin-top: 0.5rem; }
+        .other-input-container.active { display: block; animation: fadeIn 0.3s ease; }
+
+        /* Gradient Animated Submit Button */
+        .btn-submit { 
+            width: 100%; 
+            padding: 1rem; 
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            background-size: 200% 200%;
+            color: var(--white); 
+            border: none; 
+            border-radius: 50px; 
+            font-size: 1.1rem; 
+            font-weight: 700; 
+            cursor: pointer; 
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            animation: gradientShift 3s ease infinite;
+        }
+        
+        .btn-submit:hover, .btn-submit:focus { 
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(99, 163, 117, 0.4);
+            animation: pulse 1.5s infinite, gradientShift 3s ease infinite;
+        }
+        
+        .btn-submit:active { 
+            transform: translateY(1px);
+            box-shadow: 0 4px 10px rgba(99, 163, 117, 0.4);
+        }
+
+        /* Keyframes */
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(99, 163, 117, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(99, 163, 117, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 163, 117, 0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .site-footer { text-align: center; padding: 2rem; background-color: var(--text-color); color: var(--background); font-size: 0.875rem; margin-top: 3rem; }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <nav class="navbar" aria-label="Main Navigation">
+            <a href="index.html" class="logo"><span aria-hidden="true">🌍</span> TravelPlanner</a>
+            <button class="menu-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+                <span class="hamburger-line top"></span><span class="hamburger-line middle"></span><span class="hamburger-line bottom"></span>
+            </button>
+            <ul class="nav-links" id="nav-menu">
+                <li><a href="index.html" class="nav-item"><span class="nav-icon" aria-hidden="true">🏡</span><span class="nav-text">Home</span></a></li>
+                <li><a href="itinerary.html" class="nav-item"><span class="nav-icon" aria-hidden="true">🗺️</span><span class="nav-text">Itinerary</span></a></li>
+                <li><a href="services.html" class="nav-item"><span class="nav-icon" aria-hidden="true">📞</span><span class="nav-text">Services</span></a></li>
+                <li><a href="profile.html" class="nav-item"><span class="nav-icon" aria-hidden="true">👤</span><span class="nav-text">Profile</span></a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="form-container">
+            <h1>Book a Trip Advisor</h1>
+            <p style="margin-bottom: 2rem; color: #666;">Fill out the details below and we will connect you with your chosen advisor.</p>
+            
+            <form action="#" onsubmit="event.preventDefault(); alert('Request sent! Your advisor will contact you shortly.'); this.reset(); document.getElementById('otherInputContainer').classList.remove('active');" aria-label="Advisor Booking Form">
+                
+                <div class="form-group">
+                    <label for="fullName">Full Name <span aria-hidden="true" style="color: var(--secondary);">*</span></label>
+                    <input type="text" id="fullName" name="fullName" required placeholder="Jane Doe" aria-required="true">
+                </div>
+
+                <div class="form-group">
+                    <label for="contactInfo">Contact Info (Email or Phone) <span aria-hidden="true" style="color: var(--secondary);">*</span></label>
+                    <input type="text" id="contactInfo" name="contactInfo" required placeholder="email@example.com or (555) 123-4567" aria-required="true">
+                </div>
+
+                <!-- Preferred Contact Method (Dropdown + Other) -->
+                <div class="form-group">
+                    <label for="contactMethod">Preferred Contact Method</label>
+                    <select id="contactMethod" name="contactMethod" onchange="toggleOtherInput(this.value)">
+                        <option value="" selected>Any is fine (Leave blank)</option>
+                        <option value="email">Email</option>
+                        <option value="phone">Phone Call</option>
+                        <option value="text">Text Message</option>
+                        <option value="other">Other (Please specify)</option>
+                    </select>
+                    
+                    <div id="otherInputContainer" class="other-input-container">
+                        <label for="otherMethod" style="font-size: 0.9rem; font-weight: 400; margin-top: 0.5rem;">Please specify your preferred method</label>
+                        <input type="text" id="otherMethod" name="otherMethod" placeholder="e.g. WhatsApp, Zoom, etc.">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="destination">Where to? <span aria-hidden="true" style="color: var(--secondary);">*</span></label>
+                    <input type="text" id="destination" name="destination" required placeholder="e.g. Paris, France or Tokyo, Japan" aria-required="true">
+                </div>
+
+                <div class="form-group">
+                    <label for="duration">Duration <span aria-hidden="true" style="color: var(--secondary);">*</span></label>
+                    <select id="duration" name="duration" required aria-required="true">
+                        <option value="" disabled selected>Select duration</option>
+                        <option value="weekend">Weekend (1-3 days)</option>
+                        <option value="1week">1 Week</option>
+                        <option value="2weeks">2 Weeks</option>
+                        <option value="1month">1 Month</option>
+                        <option value="other">Other / Flexible</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="budget">Budget <span aria-hidden="true" style="color: var(--secondary);">*</span></label>
+                    <select id="budget" name="budget" required aria-required="true">
+                        <option value="" disabled selected>Select budget range</option>
+                        <option value="$">$ (Budget / Backpacker)</option>
+                        <option value="$$">$$ (Moderate)</option>
+                        <option value="$$$">$$$ (Luxury)</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-submit">Submit Request</button>
+            </form>
+        </div>
+    </main>
+
+    <footer class="site-footer"><p>&copy; 2024 TravelPlanner. All rights reserved.</p></footer>
+
+    <script>
+        // Menu Logic
+        document.addEventListener('DOMContentLoaded', function () {
+            var menuToggle = document.querySelector('.menu-toggle');
+            var navMenu = document.querySelector('.nav-links');
+            menuToggle.addEventListener('click', function () {
+                var isExpanded = menuToggle.getAttribute('aria-expanded') === 'true';
+                menuToggle.setAttribute('aria-expanded', !isExpanded);
+                navMenu.classList.toggle('active');
+            });
+        });
+
+        // Toggle "Other" text input
+        function toggleOtherInput(value) {
+            var otherContainer = document.getElementById('otherInputContainer');
+            var otherInput = document.getElementById('otherMethod');
+            
+            if (value === 'other') {
+                otherContainer.classList.add('active');
+                otherInput.focus(); // Accessible focus shift
+            } else {
+                otherContainer.classList.remove('active');
+                otherInput.value = ''; // Clear if they switch away
+            }
+        }
+    </script>
+</body>
+</html>
